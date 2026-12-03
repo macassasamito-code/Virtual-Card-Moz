@@ -1,0 +1,6 @@
+{
+  "name": "Virtual Card Moz",
+  "description": "Curso Prático de Criação, Recargas e Transferências — Conectando Moçambique com o Mundo na plataforma Tutora Moçambique.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
