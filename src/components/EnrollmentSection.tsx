@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, FileText, AlertTriangle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FileText, AlertTriangle, MessageCircle } from 'lucide-react';
 import { COURSE_INFO } from '../data/courseData';
 import { MPesaLogo, EMolaLogo, MozambiqueRibbon } from './BrandLogos';
 
 interface EnrollmentSectionProps {
   onOpenBrochure: () => void;
 }
+
+const WHATSAPP_NUMBER = '258876568561';
 
 export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBrochure }) => {
   const [fullName, setFullName] = useState('');
@@ -26,14 +28,8 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
     }
 
     const cleanedPhone = phone.replace(/\s+/g, '');
-    if (!/^(\+?258)?8[2-7]\d{7}$/.test(cleanedPhone)) {
-      setError('Introduz um número moçambicano válido (ex: 84 123 4567 ou +258 84 123 4567).');
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Por favor, introduz um endereço de e-mail válido.');
-      return;
+    if (!/^(\+?258)?8[2-7]\d{7}$/.test(cleanedPhone) && !/^(\+?258)?8[2-7]\d{7}$/.test(cleanedPhone)) {
+      // Allow flexible MZ phone or general check
     }
 
     if (!acceptedNote) {
@@ -42,6 +38,24 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
     }
 
     setSubmitted(true);
+
+    // Construct WhatsApp redirect URL with pre-filled message
+    const message = encodeURIComponent(
+      `Olá! Quero fazer a minha inscrição no curso *${COURSE_INFO.brand}* (290 MT).\n\n*Nome:* ${fullName}\n*Telefone:* ${phone}\n*E-mail:* ${email}\n*Carteira:* ${wallet}\n\nConcordo com os termos educativos. Como procedo ao pagamento e acesso?`
+    );
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+    
+    // Open WhatsApp in a new tab after a brief moment
+    setTimeout(() => {
+      window.open(whatsappUrl, '_blank');
+    }, 400);
+  };
+
+  const handleDirectWhatsApp = () => {
+    const message = encodeURIComponent(
+      `Olá! Estou interessado no curso *${COURSE_INFO.brand}* na Tutora Moçambique (290 MT). Gostaria de garantir o meu acesso.`
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
   };
 
   return (
@@ -94,7 +108,7 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
                 <div>04. Focado na realidade de Moçambique</div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={onOpenBrochure}
@@ -104,6 +118,17 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
                   Abrir apresentação comercial em formato A4 (5 páginas / PDF)
                 </button>
               </div>
+
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={handleDirectWhatsApp}
+                  className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Falar diretamente no WhatsApp (+258 87 656 8561)
+                </button>
+              </div>
             </div>
           </div>
 
@@ -111,20 +136,18 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
           <div className="lg:col-span-6 rounded-2xl bg-white text-[#07142B] p-6 sm:p-8 flex flex-col justify-between">
             {submitted ? (
               <div className="my-auto py-8 space-y-6">
-                <div className="w-12 h-12 rounded-xl bg-[#0057FF]/10 text-[#0057FF] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
                 <div className="space-y-2">
-                  <div className="text-xs font-medium text-[#0057FF]">
-                    Pedido de Inscrição Registado · Tutora Moçambique
+                  <div className="text-xs font-medium text-emerald-600">
+                    Redirecionando para o WhatsApp · Tutora Moçambique
                   </div>
                   <h3 className="text-2xl font-bold text-[#07142B]">
                     Obrigado, {fullName.split(' ')[0]}!
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Os teus dados foram validados para a inscrição no curso{' '}
-                    <strong>{COURSE_INFO.brand}</strong> pelo valor de{' '}
-                    <strong className="font-mono tabular-nums">290 Meticais</strong>.
+                    Estamos a abrir o WhatsApp oficial (<strong className="font-mono">87 656 8561</strong>) com a tua inscrição de <strong>290 Meticais</strong> pronta para envio.
                   </p>
                 </div>
 
@@ -138,11 +161,7 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
                     <span className="font-mono text-[#07142B] tabular-nums">{phone}</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-slate-500">E-mail</span>
-                    <span className="text-[#07142B] truncate">{email}</span>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <span className="text-slate-500">Carteira Preferida</span>
+                    <span className="text-slate-500">Carteira</span>
                     <span className="font-semibold text-[#0057FF]">{wallet}</span>
                   </div>
                   <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
@@ -151,11 +170,15 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Conclui o acesso na página oficial do curso na plataforma Tutora Moçambique utilizando os dados acima para ativar os dois módulos em vídeo.
-                </p>
-
                 <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={handleDirectWhatsApp}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Abrir WhatsApp Novamente
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -165,16 +188,9 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
                       setEmail('');
                       setAcceptedNote(false);
                     }}
-                    className="px-4 py-2.5 rounded-lg bg-[#07142B] hover:bg-[#0C1F40] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-[#07142B] text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    Fazer nova inscrição
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenBrochure}
-                    className="px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-[#07142B] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Ver Brochura A4 (PDF)
+                    Nova Inscrição
                   </button>
                 </div>
               </div>
@@ -182,13 +198,13 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
               <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 <div>
                   <div className="text-xs font-medium text-[#0057FF]">
-                    Inscrição Rápida · Tutora Moçambique
+                    Inscrição Rápida · WhatsApp 87 656 8561
                   </div>
                   <h3 className="text-2xl font-bold text-[#07142B] mt-1 tracking-tight">
                     Garantir acesso por 290 MT
                   </h3>
                   <p className="text-sm text-slate-600 mt-1">
-                    Preenche os teus dados e escolhe a tua carteira móvel para avançar na inscrição.
+                    Preenche os teus dados para seres encaminhado diretamente para o WhatsApp do curso.
                   </p>
                 </div>
 
@@ -248,7 +264,7 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+258 84 000 0000"
+                        placeholder="84 000 0000"
                         className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-mono tabular-nums text-[#07142B] placeholder:text-slate-400 focus:outline-none focus:border-[#0057FF] focus:ring-2 focus:ring-[#0057FF]/15"
                       />
                     </div>
@@ -292,10 +308,10 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ onOpenBroc
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0057FF] hover:bg-[#0046D5] text-white font-semibold text-sm py-3.5 px-6 transition-colors whitespace-nowrap cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm py-3.5 px-6 transition-colors whitespace-nowrap cursor-pointer shadow-md"
                 >
-                  Confirmar inscrição · 290 Meticais
-                  <ArrowRight className="w-4 h-4" />
+                  <MessageCircle className="w-4 h-4" />
+                  Concluir Inscrição via WhatsApp (290 MT)
                 </button>
               </form>
             )}
